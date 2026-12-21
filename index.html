@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penaltı</title>
+    <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+    <main id="menu" class="menu">
+        <h1>Penaltı</h1>
+        <p class="sub">Karşılıklı penaltı atışları, 2 kişilik</p>
+
+        <label class="field">Adın
+            <input id="name" maxlength="12" placeholder="Oyuncu" autocomplete="off">
+        </label>
+        <label class="field">Takımın
+            <select id="team"></select>
+        </label>
+        <label class="field">Rakip takım
+            <select id="rivalTeam"></select>
+        </label>
+
+        <div class="choices">
+            <button id="playOnline" class="btn">Arkadaşınla online</button>
+            <button id="playTwo" class="btn">2 kişi, aynı telefon</button>
+            <button id="playLocal" class="btn">Bilgisayara karşı</button>
+        </div>
+        <p id="menuError" class="error"></p>
+        <button id="menuRules" class="btn ghost">Nasıl oynanır?</button>
+    </main>
+
+    <main id="lobby" class="menu hidden">
+        <h2>Oda hazır</h2>
+        <p class="sub">Maç iki kişiyle başlar.</p>
+        <label class="field">Takımın
+            <select id="lobbyTeam"></select>
+        </label>
+        <ul id="lobbyList" class="lobby-list"></ul>
+        <p id="lobbyStatus"></p>
+        <div class="choices">
+            <button id="invite" class="btn">Arkadaşını davet et</button>
+            <button id="start" class="btn hidden">Maçı başlat</button>
+            <button id="leaveLobby" class="btn ghost">Menü</button>
+        </div>
+    </main>
+
+    <main id="game" class="game hidden">
+        <header>
+            <button id="toMenu" class="btn ghost">‹ Menü</button>
+            <span class="spacer"></span>
+            <button id="rulesButton" class="btn ghost">Kurallar</button>
+            <button id="mute" class="btn ghost"></button>
+            <div id="social" class="social hidden">
+                <details id="chat">
+                    <summary class="btn ghost">💬<span id="unread" class="unread"></span></summary>
+                    <div class="chat-panel">
+                        <div id="emojis" class="emojis"></div>
+                        <ul id="messages" class="messages"></ul>
+                        <form id="chatForm">
+                            <input id="chatText" maxlength="200" placeholder="Mesaj yaz" autocomplete="off">
+                            <button class="btn">Gönder</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+        </header>
+
+        <div id="board" class="board"></div>
+
+        <section id="pitch" class="pitch">
+            <svg viewBox="0 0 300 240" aria-label="Kale">
+                <defs>
+                    <pattern id="net" width="10" height="10" patternUnits="userSpaceOnUse">
+                        <path d="M10 0H0V10" fill="none" stroke="#ffffff40" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="300" height="145" fill="#16435c"/>
+                <rect x="30" y="25" width="240" height="120" fill="url(#net)"/>
+                <path d="M30 147V25H270V147" fill="none" stroke="#fff" stroke-width="5"/>
+                <path d="M0 145H300" stroke="#fff" stroke-width="2"/>
+                <circle cx="150" cy="213" r="3" fill="#fff"/>
+                <g id="keeper">
+                    <path d="M140 108L122 92M160 108L178 92" stroke="#f1c7a0" stroke-width="7" stroke-linecap="round"/>
+                    <path d="M144 130L140 145M156 130L160 145" stroke="#222" stroke-width="8" stroke-linecap="round"/>
+                    <rect id="keeperShirt" x="137" y="100" width="26" height="33" rx="7" stroke="#0006"/>
+                    <rect id="keeperStripe" x="147" y="100" width="6" height="33"/>
+                    <circle cx="150" cy="90" r="9" fill="#f1c7a0"/>
+                </g>
+                <g id="kicker">
+                    <path d="M108 214L104 235M118 214L124 233" stroke="#222" stroke-width="8" stroke-linecap="round"/>
+                    <rect id="kickerShirt" x="99" y="182" width="28" height="35" rx="8" stroke="#0006"/>
+                    <rect id="kickerStripe" x="110" y="182" width="6" height="35"/>
+                    <circle cx="113" cy="172" r="10" fill="#f1c7a0"/>
+                </g>
+                <g id="ball">
+                    <circle cx="150" cy="204" r="9" fill="#fff" stroke="#111" stroke-width="1.5"/>
+                    <path d="M150 200l4 3-1.5 4.5h-5L146 203z" fill="#111"/>
+                </g>
+                <g id="zones"></g>
+            </svg>
+            <p id="event" class="banner" role="status"></p>
+        </section>
+
+        <p id="status" class="status"></p>
+        <p id="toast" class="error" role="alert"></p>
+        <div id="meter" class="meter hidden"><span id="needle" class="needle"></span></div>
+        <div class="controls">
+            <button id="kick" class="btn hidden">Vur!</button>
+        </div>
+        <div id="floats" class="floats" aria-hidden="true"></div>
+    </main>
+
+    <div id="handoff" class="over handoff hidden">
+        <div class="card-box">
+            <h2 id="handoffTitle"></h2>
+            <p>Diğer oyuncu ekrana bakmasın.</p>
+            <button id="ready" class="btn">Hazırım</button>
+        </div>
+    </div>
+
+    <div id="over" class="over hidden">
+        <div class="card-box">
+            <h2 id="overTitle"></h2>
+            <p id="overText"></p>
+            <p id="series"></p>
+            <button id="again" class="btn">Rövanş</button>
+            <button id="overMenu" class="btn ghost">Menü</button>
+        </div>
+    </div>
+
+    <div id="rules" class="over hidden">
+        <div class="card-box rules">
+            <h2>Kurallar</h2>
+            <ul>
+                <li>Sırayla biri vurur, diğeri kaleye geçer. Herkesin 5 atışı var; eşitlikte seri penaltılar.</li>
+                <li><b>Vuran:</b> kalede bir köşe seçer, sonra gidip gelen güç çubuğunu <b>Vur!</b> ile durdurur.</li>
+                <li><b>Kaleci:</b> atlayacağı köşeyi seçer. Rakibin seçimini göremez.</li>
+                <li>Yeşil güç idealdir: kaleci ancak aynı köşeye atlarsa kurtarır.</li>
+                <li>Gri (zayıf) şutu, aynı tarafa (sol, orta, sağ) atlayan kaleci tutar.</li>
+                <li>Çok sert şut auta gider: kırmızı her zaman, turuncu yalnızca üst köşelerde.</li>
+            </ul>
+            <button id="closeRules" class="btn">Kapat</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <script src="rules.js?v=1"></script>
+    <script src="app.js?v=1"></script>
+    <script src="online.js?v=1"></script>
+</body>
+</html>
+</html>
