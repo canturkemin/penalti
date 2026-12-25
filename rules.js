@@ -1,48 +1,18 @@
 // Penaltı kuralları ve bilgisayar oyuncusu. Arayüzden bağımsızdır.
 "use strict";
 
-// Yalnızca ad ve forma renkleri (arma yok): [ad, ana renk, ikinci renk]
-const TEAMS = [
-  ["Galatasaray", "#a90432", "#fdb912"],
-  ["Fenerbahçe", "#0a2a6b", "#ffed00"],
-  ["Beşiktaş", "#111111", "#f4f4f4"],
-  ["Trabzonspor", "#7a1538", "#57b7e6"],
-  ["Başakşehir", "#f26522", "#14264b"],
-  ["Göztepe", "#d9141e", "#ffd400"],
-  ["Samsunspor", "#d50f25", "#f4f4f4"],
-  ["Bursaspor", "#00923f", "#f4f4f4"],
-  ["Türkiye", "#e30a17", "#ffffff"],
-  ["Almanya", "#f4f4f4", "#111111"],
-  ["Arjantin", "#75aadb", "#ffffff"],
-  ["Brezilya", "#ffdf00", "#009b3a"],
-  ["Fransa", "#1f3a93", "#ffffff"],
-  ["İspanya", "#c60b1e", "#ffc400"],
-  ["Real Madrid", "#fafafa", "#c8a85a"],
-  ["Barcelona", "#a50044", "#004d98"],
-  ["Liverpool", "#c8102e", "#00b2a9"],
-  ["Manchester City", "#6cabdd", "#1c2c5b"],
-  ["Bayern Münih", "#dc052d", "#ffffff"]
-];
-
 // Kale 6 bölge: 0-2 üst (sol, orta, sağ), 3-5 alt
 const ZONES = 6;
 const ROUNDS = 5;
-const WEAK = 40;          // bunun altı zayıf şut: doğru tarafa atlayan kaleci tutar
-const LIMIT_HIGH = 85;    // üst köşede bunun üstü auta gider
-const LIMIT_LOW = 93;     // alt köşede bunun üstü auta gider
 
 const validZone = z => Number.isInteger(z) && z >= 0 && z < ZONES;
-const validTeam = t => Number.isInteger(t) && t >= 0 && t < TEAMS.length;
 
-function outcome(shot, dive) {
-  if (shot.power > (shot.zone < 3 ? LIMIT_HIGH : LIMIT_LOW)) return "miss";
-  if (shot.power < WEAK) return shot.zone % 3 === dive % 3 ? "save" : "goal";
-  return shot.zone === dive ? "save" : "goal";
-}
+// Kaleci doğru köşeye atlarsa kurtarır
+const outcome = (zone, dive) => (zone === dive ? "save" : "goal");
 
-function newGame(names, teams, bots, wins = [0, 0], game = 0) {
+function newGame(names, bots, wins = [0, 0], game = 0) {
   return {
-    names, teams, bots, wins: [...wins], game,
+    names, bots, wins: [...wins], game,
     kicker: game % 2,        // her maçta ilk vuran değişir
     kicks: [[], []],         // true = gol
     shot: null,              // vuranın gizli seçimi
@@ -73,9 +43,8 @@ function act(S, seat, action) {
   if (action.type === "shoot") {
     if (seat !== S.kicker) throw new Error("Vuruş sırası sende değil");
     if (S.shot) throw new Error("Şutunu zaten seçtin");
-    const { zone, power } = action;
-    if (!validZone(zone) || !Number.isFinite(power) || power < 0 || power > 100) throw new Error("Geçersiz şut");
-    S.shot = { zone, power };
+    if (!validZone(action.zone)) throw new Error("Geçersiz şut");
+    S.shot = { zone: action.zone };
   } else if (action.type === "dive") {
     if (seat !== 1 - S.kicker) throw new Error("Kaleci sen değilsin");
     if (S.dive !== null) throw new Error("Köşeni zaten seçtin");
@@ -86,10 +55,10 @@ function act(S, seat, action) {
   if (S.shot && S.dive !== null) resolve(S);
 }
 
-const TEXT = { goal: "GOOOL!", save: "Kurtardı!", miss: "Auta!" };
+const TEXT = { goal: "GOOOL!", save: "KURTARDI!" };
 
 function resolve(S) {
-  const kicker = S.kicker, result = outcome(S.shot, S.dive);
+  const kicker = S.kicker, result = outcome(S.shot.zone, S.dive);
   S.kicks[kicker].push(result === "goal");
   S.event = {
     n: S.event.n + 1,
@@ -125,11 +94,8 @@ function viewFor(S, seat) {
 // Bilgisayar rakibin seçimine bakmaz
 function botMove(S, seat, random = Math.random) {
   const zone = Math.floor(random() * ZONES);
-  if (seat !== S.kicker) return { type: "dive", zone };
-  const r = random();
-  const power = r < .06 ? 95 : r < .12 ? 30 : 50 + Math.floor(random() * 34);
-  return { type: "shoot", zone, power };
+  return { type: seat === S.kicker ? "shoot" : "dive", zone };
 }
 
 if (typeof module !== "undefined")
-  module.exports = { TEAMS, ROUNDS, validTeam, outcome, newGame, decide, act, pending, viewFor, botMove };
+  module.exports = { ROUNDS, outcome, newGame, decide, act, pending, viewFor, botMove };

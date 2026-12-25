@@ -4,27 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Penaltı</title>
-    <link rel="stylesheet" href="style.css?v=1">
+    <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
     <main id="menu" class="menu">
-        <h1>Penaltı</h1>
-        <p class="sub">Karşılıklı penaltı atışları, 2 kişilik</p>
+        <div class="logo">
+            <span class="logo-ball">⚽</span>
+            <h1>Penaltı</h1>
+        </div>
+        <p class="sub">Kaleciyi kandır, köşeye gönder</p>
 
         <label class="field">Adın
             <input id="name" maxlength="12" placeholder="Oyuncu" autocomplete="off">
         </label>
-        <label class="field">Takımın
-            <select id="team"></select>
-        </label>
-        <label class="field">Rakip takım
-            <select id="rivalTeam"></select>
-        </label>
 
-        <div class="choices">
-            <button id="playOnline" class="btn">Arkadaşınla online</button>
-            <button id="playTwo" class="btn">2 kişi, aynı telefon</button>
-            <button id="playLocal" class="btn">Bilgisayara karşı</button>
+        <div class="modes">
+            <button id="playOnline" class="mode">
+                <span class="mode-icon">🌍</span>
+                <span class="mode-text"><b id="onlineTitle">Arkadaşınla online</b><small>Linki gönder, uzaktan oynayın</small></span>
+            </button>
+            <button id="playTwo" class="mode">
+                <span class="mode-icon">👥</span>
+                <span class="mode-text"><b>2 kişi, aynı telefon</b><small>Sırayla seçin, telefonu elden ele verin</small></span>
+            </button>
+            <button id="playLocal" class="mode">
+                <span class="mode-icon">🤖</span>
+                <span class="mode-text"><b>Bilgisayara karşı</b><small>Tek başına antrenman</small></span>
+            </button>
         </div>
         <p id="menuError" class="error"></p>
         <button id="menuRules" class="btn ghost">Nasıl oynanır?</button>
@@ -33,9 +39,6 @@
     <main id="lobby" class="menu hidden">
         <h2>Oda hazır</h2>
         <p class="sub">Maç iki kişiyle başlar.</p>
-        <label class="field">Takımın
-            <select id="lobbyTeam"></select>
-        </label>
         <ul id="lobbyList" class="lobby-list"></ul>
         <p id="lobbyStatus"></p>
         <div class="choices">
@@ -48,7 +51,7 @@
     <main id="game" class="game hidden">
         <header>
             <button id="toMenu" class="btn ghost">‹ Menü</button>
-            <span class="spacer"></span>
+            <span id="round" class="round"></span>
             <button id="rulesButton" class="btn ghost">Kurallar</button>
             <button id="mute" class="btn ghost"></button>
             <div id="social" class="social hidden">
@@ -69,45 +72,89 @@
         <div id="board" class="board"></div>
 
         <section id="pitch" class="pitch">
-            <svg viewBox="0 0 300 240" aria-label="Kale">
+            <svg viewBox="0 0 360 390" aria-label="Kale">
                 <defs>
-                    <pattern id="net" width="10" height="10" patternUnits="userSpaceOnUse">
-                        <path d="M10 0H0V10" fill="none" stroke="#ffffff40" stroke-width="1"/>
+                    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#050b1a"/>
+                        <stop offset="1" stop-color="#16294d"/>
+                    </linearGradient>
+                    <radialGradient id="light">
+                        <stop offset="0" stop-color="#fff8d6" stop-opacity=".95"/>
+                        <stop offset="1" stop-color="#fff8d6" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#14672e"/>
+                        <stop offset="1" stop-color="#2a9a45"/>
+                    </linearGradient>
+                    <pattern id="mesh" width="9" height="9" patternUnits="userSpaceOnUse">
+                        <path d="M9 0H0V9" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".8"/>
                     </pattern>
+                    <radialGradient id="ballShade" cx=".35" cy=".3" r=".8">
+                        <stop offset="0" stop-color="#fff"/>
+                        <stop offset="1" stop-color="#c9d1da"/>
+                    </radialGradient>
                 </defs>
-                <rect width="300" height="145" fill="#16435c"/>
-                <rect x="30" y="25" width="240" height="120" fill="url(#net)"/>
-                <path d="M30 147V25H270V147" fill="none" stroke="#fff" stroke-width="5"/>
-                <path d="M0 145H300" stroke="#fff" stroke-width="2"/>
-                <circle cx="150" cy="213" r="3" fill="#fff"/>
-                <g id="keeper">
-                    <path d="M140 108L122 92M160 108L178 92" stroke="#f1c7a0" stroke-width="7" stroke-linecap="round"/>
-                    <path d="M144 130L140 145M156 130L160 145" stroke="#222" stroke-width="8" stroke-linecap="round"/>
-                    <rect id="keeperShirt" x="137" y="100" width="26" height="33" rx="7" stroke="#0006"/>
-                    <rect id="keeperStripe" x="147" y="100" width="6" height="33"/>
-                    <circle cx="150" cy="90" r="9" fill="#f1c7a0"/>
+
+                <rect width="360" height="110" fill="url(#sky)"/>
+                <g id="crowd"></g>
+                <circle cx="30" cy="20" r="42" fill="url(#light)"/>
+                <circle cx="330" cy="20" r="42" fill="url(#light)"/>
+                <g id="boards"></g>
+
+                <rect y="106" width="360" height="284" fill="url(#grass)"/>
+                <g id="bands"></g>
+                <path d="M44 242L8 372H352L316 242" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/>
+                <path d="M0 242H360" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+
+                <g id="netGroup">
+                    <rect x="50" y="112" width="260" height="130" fill="#071326" fill-opacity=".6"/>
+                    <rect x="50" y="112" width="260" height="130" fill="url(#mesh)"/>
                 </g>
-                <g id="kicker">
-                    <path d="M108 214L104 235M118 214L124 233" stroke="#222" stroke-width="8" stroke-linecap="round"/>
-                    <rect id="kickerShirt" x="99" y="182" width="28" height="35" rx="8" stroke="#0006"/>
-                    <rect id="kickerStripe" x="110" y="182" width="6" height="35"/>
-                    <circle cx="113" cy="172" r="10" fill="#f1c7a0"/>
+                <path d="M50 244V112H310V244" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+
+                <ellipse cx="180" cy="246" rx="22" ry="4" fill="#000" fill-opacity=".3"/>
+                <g transform="translate(180 207)">
+                    <g id="keeper">
+                        <path d="M-9 14L-11 35M9 14L11 35" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+                        <path d="M-12 -16L-31 -31M12 -16L31 -31" class="kit-stroke" stroke-width="8" stroke-linecap="round"/>
+                        <circle cx="-33" cy="-33" r="6" fill="#fde047"/>
+                        <circle cx="33" cy="-33" r="6" fill="#fde047"/>
+                        <rect x="-14" y="-22" width="28" height="38" rx="9" class="kit"/>
+                        <rect x="-3" y="-22" width="6" height="38" fill="#fff" fill-opacity=".35"/>
+                        <circle cy="-30" r="9" fill="#f1c7a0"/>
+                        <path d="M-9 -32Q0 -44 9 -32Q0 -37 -9 -32Z" fill="#2b2118"/>
+                    </g>
                 </g>
-                <g id="ball">
-                    <circle cx="150" cy="204" r="9" fill="#fff" stroke="#111" stroke-width="1.5"/>
-                    <path d="M150 200l4 3-1.5 4.5h-5L146 203z" fill="#111"/>
+
+                <ellipse cx="180" cy="334" rx="11" ry="3.5" fill="#000" fill-opacity=".35"/>
+                <g transform="translate(122 338)">
+                    <g id="kicker">
+                        <path d="M-6 10L-7 30M6 10L8 28" stroke="#f1c7a0" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M-7 22L-7 30M8 21L8 28" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
+                        <rect x="-12" y="0" width="24" height="14" rx="4" fill="#f8fafc"/>
+                        <rect x="-14" y="-26" width="28" height="30" rx="8" class="kit"/>
+                        <text y="-6" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" fill-opacity=".9">10</text>
+                        <path d="M-14 -20L-22 -4M14 -20L22 -4" class="kit-stroke" stroke-width="6" stroke-linecap="round"/>
+                        <circle cy="-35" r="9" fill="#2b2118"/>
+                    </g>
                 </g>
+
+                <g transform="translate(180 330)">
+                    <g id="ball">
+                        <circle r="11" fill="url(#ballShade)" stroke="#111" stroke-width="1.4"/>
+                        <path d="M0 -5.5L5 -1.8L3 4.5H-3L-5 -1.8Z" fill="#111"/>
+                        <path d="M0 -11V-5.5M5 -1.8L10.5 -3.5M3 4.5L6.5 9M-3 4.5L-6.5 9M-5 -1.8L-10.5 -3.5" stroke="#111" stroke-width="1.2"/>
+                    </g>
+                </g>
+
                 <g id="zones"></g>
             </svg>
-            <p id="event" class="banner" role="status"></p>
+            <div id="fx" class="fx"></div>
+            <p id="banner" class="banner" role="status"></p>
         </section>
 
         <p id="status" class="status"></p>
         <p id="toast" class="error" role="alert"></p>
-        <div id="meter" class="meter hidden"><span id="needle" class="needle"></span></div>
-        <div class="controls">
-            <button id="kick" class="btn hidden">Vur!</button>
-        </div>
         <div id="floats" class="floats" aria-hidden="true"></div>
     </main>
 
@@ -122,7 +169,7 @@
     <div id="over" class="over hidden">
         <div class="card-box">
             <h2 id="overTitle"></h2>
-            <p id="overText"></p>
+            <p id="overText" class="big-score"></p>
             <p id="series"></p>
             <button id="again" class="btn">Rövanş</button>
             <button id="overMenu" class="btn ghost">Menü</button>
@@ -133,12 +180,10 @@
         <div class="card-box rules">
             <h2>Kurallar</h2>
             <ul>
-                <li>Sırayla biri vurur, diğeri kaleye geçer. Herkesin 5 atışı var; eşitlikte seri penaltılar.</li>
-                <li><b>Vuran:</b> kalede bir köşe seçer, sonra gidip gelen güç çubuğunu <b>Vur!</b> ile durdurur.</li>
-                <li><b>Kaleci:</b> atlayacağı köşeyi seçer. Rakibin seçimini göremez.</li>
-                <li>Yeşil güç idealdir: kaleci ancak aynı köşeye atlarsa kurtarır.</li>
-                <li>Gri (zayıf) şutu, aynı tarafa (sol, orta, sağ) atlayan kaleci tutar.</li>
-                <li>Çok sert şut auta gider: kırmızı her zaman, turuncu yalnızca üst köşelerde.</li>
+                <li>Sırayla biri vurur, diğeri kaleye geçer. Herkesin 5 atışı var; eşitlikte seri penaltılar başlar.</li>
+                <li>Kale 6 köşeye ayrılır. <b>Vuran</b> bir köşe seçer, <b>kaleci</b> atlayacağı köşeyi seçer.</li>
+                <li>İkisi de aynı anda, gizlice seçer. Aynı köşeyi seçerlerse kaleci kurtarır, yoksa gol olur.</li>
+                <li>Kimse rakibinin seçimini göremez; tek yol onu kandırmak.</li>
             </ul>
             <button id="closeRules" class="btn">Kapat</button>
         </div>
@@ -148,9 +193,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-    <script src="rules.js?v=1"></script>
-    <script src="app.js?v=1"></script>
-    <script src="online.js?v=1"></script>
+    <script src="rules.js?v=2"></script>
+    <script src="app.js?v=2"></script>
+    <script src="online.js?v=2"></script>
 </body>
-</html>
 </html>

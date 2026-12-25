@@ -53,7 +53,6 @@ async function connect(code) {
   $("lobbyStatus").textContent = "Bağlanıyor…";
   $("lobbyList").replaceChildren();
   $("start").classList.add("hidden");
-  $("lobbyTeam").value = myTeam();
   show("lobby");
 
   try {
@@ -69,7 +68,7 @@ async function connect(code) {
       if (!host) throw new Error("Böyle bir oda yok");
       session.host = host === session.uid;
     }
-    await roomRef(session.code, "lobby/" + session.uid).set({ name: playerName(), team: myTeam(), t: Date.now() });
+    await roomRef(session.code, "lobby/" + session.uid).set({ name: playerName(), t: Date.now() });
     if (net !== session) return;
     window.history.replaceState(null, "", "?oda=" + session.code);
     $("lobbyStatus").textContent = "";
@@ -106,7 +105,7 @@ function renderLobby() {
   if (!net) return;
   const list = Object.values(net.lobby).sort((x, y) => x.t - y.t);
   $("lobbyList").replaceChildren(...list.map((p, i) =>
-    el("li", "", `${p.name} · ${TEAMS[p.team]?.[0] || "?"}${i >= 2 ? " (yer yok)" : ""}`)));
+    el("li", i >= 2 ? "" : "seat" + i, p.name + (i >= 2 ? " (yer yok)" : ""))));
   $("start").classList.toggle("hidden", !net.host || !!S);
   if (net.host) {
     $("start").disabled = list.length < 2;
@@ -128,11 +127,7 @@ function startOnline() {
   if (seats.length < 2) return;
   session.uids = seats.map(([uid]) => uid);
   shared = false;
-  S = newGame(
-    seats.map(([, p]) => p.name),
-    seats.map(([, p]) => (validTeam(p.team) ? p.team : 0)),
-    [false, false]
-  );
+  S = newGame(seats.map(([, p]) => p.name), [false, false]);
   resetScreen();
   roomRef(session.code, "started").set(true).catch(report);
   hostGame(session);
@@ -195,8 +190,8 @@ function disconnect() {
   net = null;
   invitedCode = null;
   $("menuError").textContent = "";
-  $("playLocal").classList.remove("hidden");
-  $("playOnline").textContent = "Arkadaşlarla online";
+  $("menu").classList.remove("invited");
+  $("onlineTitle").textContent = "Arkadaşınla online";
   window.history.replaceState(null, "", location.pathname);
 }
 
@@ -286,10 +281,6 @@ if (!/^[a-z0-9]{10}$/.test(invitedCode || "")) invitedCode = null;
 
 $("playOnline").addEventListener("click", () => connect(invitedCode));
 $("start").addEventListener("click", startOnline);
-$("lobbyTeam").addEventListener("change", () => {
-  setTeam($("lobbyTeam").value);
-  if (net?.uid && !net.started) roomRef(net.code, "lobby/" + net.uid + "/team").set(myTeam()).catch(report);
-});
 $("invite").addEventListener("click", invite);
 
 if (invitedCode) {
@@ -297,7 +288,7 @@ if (invitedCode) {
   if (store.get("name")) connect(invitedCode);
   else {
     $("menuError").textContent = "Davet edildin: adını yaz ve odaya katıl.";
-    $("playLocal").classList.add("hidden");
-    $("playOnline").textContent = "Odaya katıl";
+    $("menu").classList.add("invited");
+    $("onlineTitle").textContent = "Odaya katıl";
   }
 }

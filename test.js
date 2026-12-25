@@ -3,35 +3,30 @@
 const assert = require("node:assert/strict");
 const R = require("./rules.js");
 
-const fresh = () => R.newGame(["A", "B"], [0, 1], [false, false]);
-const shoot = (zone, power) => ({ type: "shoot", zone, power });
+const fresh = () => R.newGame(["A", "B"], [false, false]);
+const shoot = zone => ({ type: "shoot", zone });
 const dive = zone => ({ type: "dive", zone });
 
 // Şut sonucu
-assert.equal(R.outcome({ zone: 0, power: 70 }, 0), "save");
-assert.equal(R.outcome({ zone: 0, power: 70 }, 3), "goal");
-assert.equal(R.outcome({ zone: 0, power: 20 }, 3), "save");   // zayıf şut, doğru taraf
-assert.equal(R.outcome({ zone: 0, power: 90 }, 5), "miss");
-assert.equal(R.outcome({ zone: 3, power: 90 }, 5), "goal");
-assert.equal(R.outcome({ zone: 3, power: 95 }, 5), "miss");
+assert.equal(R.outcome(0, 0), "save");
+assert.equal(R.outcome(0, 3), "goal");
 
 // Seçim sırası fark etmez, rakibin seçimi görünmez
 let S = fresh();
 R.act(S, 1, dive(0));
 assert.equal(R.viewFor(S, 0).dive, undefined);
 assert.deepEqual(R.viewFor(S, 0).waiting, [0]);
-R.act(S, 0, shoot(5, 70));
+R.act(S, 0, shoot(5));
 assert.deepEqual(S.kicks, [[true], []]);
 assert.equal(S.kicker, 1);
 
 // Geçersiz hamleler
 S = fresh();
-assert.throws(() => R.act(S, 1, shoot(0, 50)));
+assert.throws(() => R.act(S, 1, shoot(0)));
 assert.throws(() => R.act(S, 0, dive(0)));
-assert.throws(() => R.act(S, 0, shoot(6, 50)));
-assert.throws(() => R.act(S, 0, shoot(0, NaN)));
-R.act(S, 0, shoot(0, 50));
-assert.throws(() => R.act(S, 0, shoot(1, 50)));
+assert.throws(() => R.act(S, 0, shoot(6)));
+R.act(S, 0, shoot(0));
+assert.throws(() => R.act(S, 0, shoot(1)));
 
 // Maç bitişi
 const k = text => [...text].map(c => c === "1");
@@ -45,7 +40,7 @@ assert.equal(R.decide([k("111111"), k("111110")]), 0);
 const wins = [0, 0];
 let goals = 0, total = 0;
 for (let g = 0; g < 3000; g++) {
-  const G = R.newGame(["A", "B"], [0, 1], [true, true], [0, 0], g);
+  const G = R.newGame(["A", "B"], [true, true], [0, 0], g);
   let moves = 0;
   while (G.phase === "play") {
     const seat = R.pending(G)[0];
